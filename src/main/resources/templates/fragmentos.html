@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="cabecera(titulo)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${titulo} + ' · MisGastos'">MisGastos</title>
+  <link rel="stylesheet" th:href="@{/vendor/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons.min.css}">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<nav th:fragment="menu" class="navbar navbar-expand-md navbar-dark bg-primary-subtle-dark mb-4">
+  <div class="container">
+    <a class="navbar-brand fw-semibold" th:href="@{/app}"><i class="bi bi-wallet2"></i> MisGastos</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Menú">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" th:classappend="${seccion == 'panel'} ? 'active'" th:href="@{/app}">Resumen</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${seccion == 'movimientos'} ? 'active'" th:href="@{/movimientos}">Movimientos</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${seccion == 'categorias'} ? 'active'" th:href="@{/categorias}">Categorías</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${seccion == 'presupuestos'} ? 'active'" th:href="@{/presupuestos}">Presupuestos</a></li>
+      </ul>
+      <a class="btn btn-light btn-sm" th:href="@{/movimientos/nuevo}"><i class="bi bi-plus-lg"></i> Nuevo movimiento</a>
+    </div>
+  </div>
+</nav>
+
+<div th:fragment="avisos">
+  <div th:if="${ok}" class="alert alert-success alert-dismissible fade show" role="alert">
+    <span th:text="${ok}"></span><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+  </div>
+  <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <span th:text="${error}"></span><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+  </div>
+</div>
+
+<th:block th:fragment="scripts">
+  <script th:src="@{/vendor/bootstrap.bundle.min.js}"></script>
+  <script th:src="@{/js/app.js}"></script>
+</th:block>
+</body>
+</html>

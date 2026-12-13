@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabecera('No encontrado')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container text-center py-5">
+  <h1 class="h3">Página no encontrada</h1>
+  <a th:href="@{/app}">Volver al resumen</a>
+</main>
+</body>
+</html>

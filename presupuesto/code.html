@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ExpensePro - Budget Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary": "#ffffff",
+                        "surface-bright": "#f8f9ff",
+                        "error": "#ba1a1a",
+                        "surface-container": "#e5eeff",
+                        "surface-container-low": "#eff4ff",
+                        "inverse-on-surface": "#eaf1ff",
+                        "tertiary-fixed": "#6ffbbe",
+                        "surface-tint": "#565e74",
+                        "primary-fixed-dim": "#bec6e0",
+                        "on-error": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed": "#131b2e",
+                        "on-tertiary-fixed": "#002113",
+                        "background": "#f8f9ff",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "surface": "#f8f9ff",
+                        "on-tertiary-container": "#009668",
+                        "on-surface": "#0b1c30",
+                        "on-primary-fixed-variant": "#3f465c",
+                        "inverse-surface": "#213145",
+                        "surface-variant": "#d3e4fe",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#86f2e4",
+                        "surface-container-lowest": "#ffffff",
+                        "primary-container": "#131b2e",
+                        "secondary-fixed-dim": "#6bd8cb",
+                        "primary-fixed": "#dae2fd",
+                        "on-secondary-fixed": "#00201d",
+                        "on-primary": "#ffffff",
+                        "surface-container-highest": "#d3e4fe",
+                        "surface-dim": "#cbdbf5",
+                        "primary": "#000000",
+                        "inverse-primary": "#bec6e0",
+                        "outline": "#76777d",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "outline-variant": "#c6c6cd",
+                        "on-secondary-fixed-variant": "#005049",
+                        "on-surface-variant": "#45464d",
+                        "tertiary-container": "#002113",
+                        "tertiary": "#000000",
+                        "on-primary-container": "#7c839b",
+                        "on-background": "#0b1c30",
+                        "on-secondary-container": "#006f66",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed": "#89f5e7",
+                        "secondary": "#006a61",
+                        "surface-container-high": "#dce9ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "sm": "8px",
+                        "base": "4px",
+                        "md": "16px",
+                        "xl": "32px",
+                        "lg": "24px",
+                        "xs": "4px",
+                        "container-max": "1440px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Inter"],
+                        "label-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "data-mono": ["JetBrains Mono"],
+                        "headline-lg": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "headline-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "data-mono": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9ff; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .card-shadow { box-shadow: 0px 1px 3px rgba(0,0,0,0.1), 0px 10px 15px -3px rgba(0,0,0,0.05); }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-on-background bg-background">
+<!-- Horizontal TopNavBar Shell -->
+<header class="fixed top-0 left-0 right-0 h-20 bg-surface-container-lowest border-b border-outline-variant z-50">
+<div class="max-w-container-max mx-auto h-full px-lg flex items-center justify-between gap-xl">
+<!-- Logo Section -->
+<div class="flex items-center gap-md shrink-0">
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed">ExpensePro</h1>
+</div>
+<!-- Main Navigation Links -->
+<nav class="hidden lg:flex items-center gap-sm">
+<a class="flex items-center gap-xs px-md py-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="dashboard">dashboard</span>
+<span class="font-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-xs px-md py-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="receipt_long">receipt_long</span>
+<span class="font-label-md">Transactions</span>
+</a>
+<a class="flex items-center gap-xs px-md py-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="add_circle">add_circle</span>
+<span class="font-label-md">New Expense</span>
+</a>
+<a class="flex items-center gap-xs px-md py-2 rounded-lg text-primary font-bold bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span class="font-label-md">Budgets</span>
+</a>
+</nav>
+<!-- Search & Actions -->
+<div class="flex-1 flex items-center justify-end gap-lg">
+<div class="relative w-full max-w-xs focus-within:ring-2 focus-within:ring-secondary rounded-lg hidden md:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]" data-icon="search">search</span>
+<input class="w-full bg-surface-container-low border-none rounded-lg pl-10 pr-md py-2 focus:ring-0 text-body-sm" placeholder="Search..." type="text"/>
+</div>
+<div class="flex items-center gap-md">
+<button class="p-2 text-on-surface-variant hover:bg-surface-container rounded-full transition-colors relative">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="h-8 w-[1px] bg-outline-variant mx-sm"></div>
+<div class="flex items-center gap-md">
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="User Avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUFkS8l6AJisWgoTJugvx7zuxlU9xi2gQA5i-6mL1b1gTqMoOP6WnFUf9friNdFAcoIPOmyyfmoQEOHCwmlmyeNPXtIqhgj3KB6Yqt2pxse9R7uDQXZWuJgs3I0_Ip5LTztBnaWDhFkZ4P0f9MZgjyNQPX65yw6derf3gGPHHZ4qJhPYD4n2s7I8VdrIof2a11nFxJ5iUv1YpvBisDcFtCGegNNAcoUYR1yI8hM8wJOZWIj3cLFt-AXWglSjsS9mfalgxluX1x_vnS"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="pt-20 min-h-screen bg-background">
+<div class="max-w-container-max mx-auto p-lg">
+<!-- Summary Section -->
+<section class="mb-xl">
+<div class="flex items-end justify-between mb-lg">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Monthly Budgets</h2>
+<p class="text-on-surface-variant font-body-md">Managing expenses for <span class="font-bold text-on-surface">October 2023</span></p>
+</div>
+<div class="flex items-center gap-md">
+<button class="bg-primary text-on-primary px-lg py-2.5 rounded-lg font-label-md hover:bg-primary-container transition-colors shadow-sm">
+                        Add Transaction
+                    </button>
+<div class="flex items-center gap-sm bg-surface-container-lowest border border-outline-variant p-1 rounded-lg">
+<button class="px-md py-1.5 rounded-md bg-primary text-on-primary font-label-md shadow-sm">Monthly</button>
+<button class="px-md py-1.5 rounded-md text-on-surface-variant font-label-md hover:bg-surface-container-low transition-colors">Yearly</button>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+<div class="bg-surface-container-lowest p-lg rounded-xl card-shadow flex flex-col justify-between h-40">
+<div>
+<p class="text-on-surface-variant font-label-md uppercase tracking-wider">Total Budgeted</p>
+<h3 class="font-display-lg text-display-lg text-on-surface mt-base">$4,250.00</h3>
+</div>
+<div class="flex items-center gap-xs text-secondary font-label-md">
+<span class="material-symbols-outlined text-[16px]" data-icon="trending_up">trending_up</span>
+<span>5% vs last month</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-lg rounded-xl card-shadow flex flex-col justify-between h-40 relative overflow-hidden">
+<div class="relative z-10">
+<p class="text-on-surface-variant font-label-md uppercase tracking-wider">Total Spent</p>
+<h3 class="font-display-lg text-display-lg text-on-surface mt-base">$2,840.45</h3>
+</div>
+<div class="relative z-10 flex items-center gap-xs text-on-surface-variant font-label-md">
+<span class="font-body-sm">67% of total budget utilized</span>
+</div>
+<div class="absolute -right-4 -bottom-4 opacity-5">
+<span class="material-symbols-outlined text-[120px]" data-icon="payments">payments</span>
+</div>
+</div>
+<div class="bg-primary text-on-primary p-lg rounded-xl card-shadow flex flex-col justify-between h-40">
+<div>
+<p class="text-on-primary-container font-label-md uppercase tracking-wider">Remaining</p>
+<h3 class="font-display-lg text-display-lg mt-base text-on-primary">$1,409.55</h3>
+</div>
+<button class="flex items-center gap-xs font-label-md text-secondary-fixed hover:underline">
+                        View breakdown <span class="material-symbols-outlined text-[16px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Budget Grid Section -->
+<section>
+<div class="flex items-center justify-between mb-lg">
+<h3 class="font-headline-md text-headline-md text-on-surface">Categories</h3>
+<div class="flex items-center gap-md">
+<button class="p-2 border border-outline-variant rounded-lg hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined" data-icon="filter_list">filter_list</span>
+</button>
+<button class="p-2 border border-outline-variant rounded-lg hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined" data-icon="sort">sort</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-lg">
+<!-- Create New Budget Card -->
+<button class="group bg-surface-container-low border-2 border-dashed border-outline-variant rounded-xl flex flex-col items-center justify-center p-xl hover:border-primary hover:bg-surface-container transition-all duration-300 min-h-[220px]">
+<div class="w-12 h-12 rounded-full bg-surface-container-lowest flex items-center justify-center mb-md group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="add">add</span>
+</div>
+<p class="font-headline-md text-on-surface-variant group-hover:text-primary transition-colors">Create New Budget</p>
+<p class="font-body-sm text-outline mt-xs">Define a new spending limit</p>
+</button>
+<!-- Budget Card: Groceries -->
+<div class="bg-surface-container-lowest p-lg rounded-xl card-shadow hover:scale-[1.02] transition-transform cursor-pointer border border-transparent hover:border-outline-variant">
+<div class="flex items-start justify-between mb-md">
+<div class="p-3 rounded-lg bg-secondary-container text-on-secondary-container">
+<span class="material-symbols-outlined" data-icon="shopping_basket">shopping_basket</span>
+</div>
+<button class="p-1 hover:bg-surface-container rounded">
+<span class="material-symbols-outlined text-outline" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+<h4 class="font-headline-md text-on-surface mb-xs">Groceries</h4>
+<div class="flex items-baseline gap-xs mb-lg">
+<span class="font-data-mono text-xl text-on-surface">$450.00</span>
+<span class="text-on-surface-variant text-body-sm">of $750.00</span>
+</div>
+<div class="space-y-sm">
+<div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-[60%] rounded-full"></div>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-label-md text-secondary uppercase font-bold">On Track</span>
+<span class="text-label-md text-on-surface-variant">60%</span>
+</div>
+</div>
+</div>
+<!-- Budget Card: Dining -->
+<div class="bg-surface-container-lowest p-lg rounded-xl card-shadow hover:scale-[1.02] transition-transform cursor-pointer border border-transparent hover:border-outline-variant">
+<div class="flex items-start justify-between mb-md">
+<div class="p-3 rounded-lg bg-surface-container text-on-tertiary-container">
+<span class="material-symbols-outlined" data-icon="restaurant">restaurant</span>
+</div>
+<button class="p-1 hover:bg-surface-container rounded">
+<span class="material-symbols-outlined text-outline" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+<h4 class="font-headline-md text-on-surface mb-xs">Dining Out</h4>
+<div class="flex items-baseline gap-xs mb-lg">
+<span class="font-data-mono text-xl text-on-surface">$340.00</span>
+<span class="text-on-surface-variant text-body-sm">of $400.00</span>
+</div>
+<div class="space-y-sm">
+<div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-on-tertiary-container w-[85%] rounded-full"></div>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-label-md text-on-tertiary-container uppercase font-bold">Approaching Limit</span>
+<span class="text-label-md text-on-surface-variant">85%</span>
+</div>
+</div>
+</div>
+<!-- Budget Card: Entertainment -->
+<div class="bg-surface-container-lowest p-lg rounded-xl card-shadow hover:scale-[1.02] transition-transform cursor-pointer border border-transparent hover:border-outline-variant">
+<div class="flex items-start justify-between mb-md">
+<div class="p-3 rounded-lg bg-error-container text-on-error-container">
+<span class="material-symbols-outlined" data-icon="theater_comedy">theater_comedy</span>
+</div>
+<button class="p-1 hover:bg-surface-container rounded">
+<span class="material-symbols-outlined text-outline" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+<h4 class="font-headline-md text-on-surface mb-xs">Entertainment</h4>
+<div class="flex items-baseline gap-xs mb-lg">
+<span class="font-data-mono text-xl text-error font-bold">$285.00</span>
+<span class="text-on-surface-variant text-body-sm">of $300.00</span>
+</div>
+<div class="space-y-sm">
+<div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-error w-[95%] rounded-full"></div>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-label-md text-error uppercase font-bold">Action Needed</span>
+<span class="text-label-md text-on-surface-variant">95%</span>
+</div>
+</div>
+</div>
+<!-- Budget Card: Utilities -->
+<div class="bg-surface-container-lowest p-lg rounded-xl card-shadow hover:scale-[1.02] transition-transform cursor-pointer border border-transparent hover:border-outline-variant">
+<div class="flex items-start justify-between mb-md">
+<div class="p-3 rounded-lg bg-secondary-container text-on-secondary-container">
+<span class="material-symbols-outlined" data-icon="bolt">bolt</span>
+</div>
+<button class="p-1 hover:bg-surface-container rounded">
+<span class="material-symbols-outlined text-outline" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+<h4 class="font-headline-md text-on-surface mb-xs">Utilities</h4>
+<div class="flex items-baseline gap-xs mb-lg">
+<span class="font-data-mono text-xl text-on-surface">$120.00</span>
+<span class="text-on-surface-variant text-body-sm">of $250.00</span>
+</div>
+<div class="space-y-sm">
+<div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-[48%] rounded-full"></div>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-label-md text-secondary uppercase font-bold">Stable</span>
+<span class="text-label-md text-on-surface-variant">48%</span>
+</div>
+</div>
+</div>
+<!-- Budget Card: Transportation -->
+<div class="bg-surface-container-lowest p-lg rounded-xl card-shadow hover:scale-[1.02] transition-transform cursor-pointer border border-transparent hover:border-outline-variant">
+<div class="flex items-start justify-between mb-md">
+<div class="p-3 rounded-lg bg-surface-container text-on-tertiary-container">
+<span class="material-symbols-outlined" data-icon="commute">commute</span>
+</div>
+<button class="p-1 hover:bg-surface-container rounded">
+<span class="material-symbols-outlined text-outline" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+<h4 class="font-headline-md text-on-surface mb-xs">Transport</h4>
+<div class="flex items-baseline gap-xs mb-lg">
+<span class="font-data-mono text-xl text-on-surface">$210.00</span>
+<span class="text-on-surface-variant text-body-sm">of $280.00</span>
+</div>
+<div class="space-y-sm">
+<div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-on-tertiary-container w-[75%] rounded-full"></div>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-label-md text-on-tertiary-container uppercase font-bold">Watching</span>
+<span class="text-label-md text-on-surface-variant">75%</span>
+</div>
+</div>
+</div>
+<!-- Budget Card: Shopping -->
+<div class="bg-surface-container-lowest p-lg rounded-xl card-shadow hover:scale-[1.02] transition-transform cursor-pointer border border-error/20">
+<div class="flex items-start justify-between mb-md">
+<div class="p-3 rounded-lg bg-error text-on-error shadow-lg shadow-error/20">
+<span class="material-symbols-outlined" data-icon="shopping_bag" style="font-variation-settings: 'FILL' 1;">shopping_bag</span>
+</div>
+<button class="p-1 hover:bg-surface-container rounded">
+<span class="material-symbols-outlined text-outline" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+<h4 class="font-headline-md text-on-surface mb-xs">Personal Shopping</h4>
+<div class="flex items-baseline gap-xs mb-lg">
+<span class="font-data-mono text-xl text-error font-extrabold">$512.45</span>
+<span class="text-on-surface-variant text-body-sm">of $450.00</span>
+</div>
+<div class="space-y-sm">
+<div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-error w-full rounded-full"></div>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-label-md text-error uppercase font-bold">Over Budget</span>
+<span class="text-label-md text-error font-bold">114%</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Bottom Data Insights -->
+<section class="mt-xl grid grid-cols-1 lg:grid-cols-3 gap-lg">
+<div class="lg:col-span-2 bg-surface-container-lowest p-xl rounded-xl card-shadow overflow-hidden relative">
+<div class="relative z-10">
+<h3 class="font-headline-md text-on-surface mb-md">Spending Distribution</h3>
+<div class="flex flex-col sm:flex-row items-center gap-xl">
+<div class="w-48 h-48 rounded-full border-[16px] border-secondary flex items-center justify-center relative">
+<div class="absolute inset-0 rounded-full border-[16px] border-on-tertiary-container border-t-transparent border-l-transparent -rotate-45"></div>
+<div class="text-center">
+<p class="text-label-md text-on-surface-variant">Top Category</p>
+<p class="font-bold text-on-surface">Groceries</p>
+</div>
+</div>
+<div class="flex-1 space-y-md w-full">
+<div class="flex items-center gap-md">
+<span class="w-3 h-3 rounded-full bg-secondary"></span>
+<span class="font-body-sm text-on-surface flex-1">Groceries &amp; Dining</span>
+<span class="font-data-mono text-on-surface-variant">42%</span>
+</div>
+<div class="flex items-center gap-md">
+<span class="w-3 h-3 rounded-full bg-on-tertiary-container"></span>
+<span class="font-body-sm text-on-surface flex-1">Transport &amp; Bills</span>
+<span class="font-data-mono text-on-surface-variant">28%</span>
+</div>
+<div class="flex items-center gap-md">
+<span class="w-3 h-3 rounded-full bg-error"></span>
+<span class="font-body-sm text-on-surface flex-1">Leisure &amp; Other</span>
+<span class="font-data-mono text-on-surface-variant">30%</span>
+</div>
+</div>
+</div>
+</div>
+<div class="absolute right-0 bottom-0 opacity-10 pointer-events-none">
+<svg fill="none" height="200" viewbox="0 0 200 200" width="200" xmlns="http://www.w3.org/2000/svg">
+<circle cx="150" cy="150" r="100" stroke="currentColor" stroke-width="40"></circle>
+</svg>
+</div>
+</div>
+<div class="bg-primary text-on-primary p-xl rounded-xl card-shadow flex flex-col items-center text-center justify-center space-y-md">
+<div class="w-16 h-16 bg-primary-container rounded-full flex items-center justify-center text-on-primary-container">
+<span class="material-symbols-outlined text-3xl" data-icon="auto_awesome">auto_awesome</span>
+</div>
+<h3 class="font-headline-md">AI Savings Insight</h3>
+<p class="font-body-sm text-on-primary-container">You've spent 15% less on "Transport" than last month. We recommend moving $50 to your "Vacation Fund".</p>
+<button class="w-full bg-secondary text-on-secondary py-md rounded-lg font-label-md hover:bg-secondary-container transition-colors mt-lg">
+                    Apply Recommendation
+                </button>
+</div>
+</section>
+</div>
+</main>
+<!-- FAB for quick action -->
+<button class="fixed bottom-lg right-lg w-16 h-16 bg-primary text-on-primary rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-50 group">
+<span class="material-symbols-outlined text-3xl group-hover:rotate-90 transition-transform" data-icon="add">add</span>
+</button>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const bars = document.querySelectorAll('.h-full');
+        bars.forEach(bar => {
+            const targetWidth = bar.style.width;
+            bar.style.width = '0%';
+            setTimeout(() => {
+                bar.style.transition = 'width 1s cubic-bezier(0.4, 0, 0.2, 1)';
+                bar.style.width = targetWidth;
+            }, 200);
+        });
+    });
+</script>
+</body></html>

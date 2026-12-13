@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>New Expense - ExpensePro</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .fill-icon {
+            font-variation-settings: 'FILL' 1;
+        }
+        /* Custom transitions for focus states */
+        .input-focus-ring:focus-within {
+            box-shadow: 0 0 0 2px #006a61; /* secondary color for Teal focus ring */
+        }
+        /* Hide scrollbars for clean UI */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary": "#ffffff",
+                        "surface-bright": "#f8f9ff",
+                        "error": "#ba1a1a",
+                        "surface-container": "#e5eeff",
+                        "surface-container-low": "#eff4ff",
+                        "inverse-on-surface": "#eaf1ff",
+                        "tertiary-fixed": "#6ffbbe",
+                        "surface-tint": "#565e74",
+                        "primary-fixed-dim": "#bec6e0",
+                        "on-error": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed": "#131b2e",
+                        "on-tertiary-fixed": "#002113",
+                        "background": "#f8f9ff",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "surface": "#f8f9ff",
+                        "on-tertiary-container": "#009668",
+                        "on-surface": "#0b1c30",
+                        "on-primary-fixed-variant": "#3f465c",
+                        "inverse-surface": "#213145",
+                        "surface-variant": "#d3e4fe",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#86f2e4",
+                        "surface-container-lowest": "#ffffff",
+                        "primary-container": "#131b2e",
+                        "secondary-fixed-dim": "#6bd8cb",
+                        "primary-fixed": "#dae2fd",
+                        "on-secondary-fixed": "#00201d",
+                        "on-primary": "#ffffff",
+                        "surface-container-highest": "#d3e4fe",
+                        "surface-dim": "#cbdbf5",
+                        "primary": "#000000",
+                        "inverse-primary": "#bec6e0",
+                        "outline": "#76777d",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "outline-variant": "#c6c6cd",
+                        "on-secondary-fixed-variant": "#005049",
+                        "on-surface-variant": "#45464d",
+                        "tertiary-container": "#002113",
+                        "tertiary": "#000000",
+                        "on-primary-container": "#7c839b",
+                        "on-background": "#0b1c30",
+                        "on-secondary-container": "#006f66",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed": "#89f5e7",
+                        "secondary": "#006a61",
+                        "surface-container-high": "#dce9ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "sm": "8px",
+                        "base": "4px",
+                        "md": "16px",
+                        "xl": "32px",
+                        "lg": "24px",
+                        "xs": "4px",
+                        "container-max": "1440px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Inter"],
+                        "label-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "data-mono": ["JetBrains Mono"],
+                        "headline-lg": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "headline-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "data-mono": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen">
+<!-- Top Horizontal Navigation -->
+<header class="fixed top-0 left-0 right-0 h-16 bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline z-50 px-lg flex items-center justify-between">
+<div class="flex items-center gap-xl">
+<div class="flex flex-col">
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed leading-tight">ExpensePro</h1>
+<p class="font-label-md text-[10px] text-on-surface-variant -mt-1 uppercase tracking-wider">Informed Confidence</p>
+</div>
+<!-- Main Navigation Links -->
+<nav class="hidden lg:flex items-center gap-sm">
+<a class="flex items-center gap-xs px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="dashboard">dashboard</span>
+<span class="font-body-sm">Dashboard</span>
+</a>
+<a class="flex items-center gap-xs px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="receipt_long">receipt_long</span>
+<span class="font-body-sm">Transactions</span>
+</a>
+<a class="flex items-center gap-xs px-md py-sm rounded-lg text-primary font-bold bg-surface-container-low border-b-2 border-primary" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="add_circle">add_circle</span>
+<span class="font-body-sm">New Expense</span>
+</a>
+<a class="flex items-center gap-xs px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span class="font-body-sm">Budgets</span>
+</a>
+</nav>
+</div>
+<!-- Search Bar -->
+<div class="hidden md:flex flex-1 max-w-md mx-xl">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-outline text-[20px]" data-icon="search">search</span>
+<input class="w-full bg-surface-bright border border-outline-variant rounded-full pl-xl pr-md py-xs text-body-sm focus:ring-1 focus:ring-secondary focus:border-secondary outline-none transition-all" placeholder="Search transactions, tags..." type="text"/>
+</div>
+</div>
+<!-- User Profile & Actions -->
+<div class="flex items-center gap-md">
+<button class="material-symbols-outlined p-sm rounded-full text-on-surface-variant hover:bg-surface-container transition-colors" data-icon="notifications">notifications</button>
+<button class="material-symbols-outlined p-sm rounded-full text-on-surface-variant hover:bg-surface-container transition-colors" data-icon="settings">settings</button>
+<div class="h-9 w-9 rounded-full overflow-hidden border border-outline-variant bg-surface-container-highest flex-shrink-0 cursor-pointer">
+<img class="h-full w-full object-cover" data-alt="A clean, professional headshot of a financial advisor in a bright, modern office with soft natural lighting and a minimalist background. The style is crisp and corporate, using a palette of soft blues and grays to convey trustworthiness and informed confidence." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDju1N1LSxReGEgsrxmyv9tv4z0aDyhnlXJ-eq9hz1lOJo4xheAw142Wr77zrSeXeANOT3lPQKg6_g3zjkTO4Jjp_JpDLLJEl7hifkj_r9BckIaocyebB6U2s2IUv6TOVgmw8nip2fmLP82huKEqO9Akfv9RzV0RUltrjpcGHZ4j5kpyZf9WsPpLfJt6aSrV2ialV4nwxXz1DZb5Yl8LhvuJ32U4abGUVdFdNaPFqS6lrNZIucxeIKn79DeSeUZUsnvq33CgZMazAnE"/>
+</div>
+</div>
+</header>
+<!-- Main Content Area (No more sidebar padding) -->
+<main class="pt-16 min-h-screen flex flex-col items-center">
+<!-- Subheader/Breadcrumb -->
+<div class="w-full bg-surface py-md border-b border-outline-variant">
+<div class="max-w-7xl mx-auto px-lg flex items-center justify-between">
+<div class="flex items-center gap-lg">
+<h2 class="font-headline-md text-headline-md font-extrabold text-on-surface dark:text-inverse-on-surface">New Expense</h2>
+<div class="hidden sm:flex gap-md">
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-outline-variant hover:text-primary transition-colors" href="#">Overview</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-outline-variant hover:text-primary transition-colors" href="#">Reports</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-outline-variant hover:text-primary transition-colors" href="#">History</a>
+</div>
+</div>
+<button class="bg-primary text-on-primary px-lg py-xs rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">
+                Export Data
+            </button>
+</div>
+</div>
+<!-- New Expense Form Canvas -->
+<div class="max-w-4xl w-full p-lg grid grid-cols-1 lg:grid-cols-12 gap-lg items-start my-auto">
+<!-- Left Side: Amount Display & Keypad -->
+<div class="lg:col-span-5 bg-white rounded-xl shadow-lg p-xl border border-outline-variant flex flex-col h-full justify-between">
+<div>
+<span class="font-label-md text-label-md text-secondary tracking-wider uppercase">Amount</span>
+<div class="mt-sm flex items-baseline gap-xs">
+<span class="text-headline-lg font-bold text-on-surface">$</span>
+<input class="w-full bg-transparent border-none p-0 font-display-lg text-display-lg focus:ring-0 text-on-surface tracking-tight" id="amount-display" placeholder="0.00" readonly="" type="text" value="0.00"/>
+</div>
+</div>
+<!-- Numeric Keypad Component -->
+<div class="grid grid-cols-3 gap-sm mt-xl">
+<button class="p-lg bg-surface-container-low hover:bg-surface-container rounded-lg text-headline-md font-bold transition-all active:scale-95" onclick="appendNumber(1)">1</button>
+<button class="p-lg bg-surface-container-low hover:bg-surface-container rounded-lg text-headline-md font-bold transition-all active:scale-95" onclick="appendNumber(2)">2</button>
+<button class="p-lg bg-surface-container-low hover:bg-surface-container rounded-lg text-headline-md font-bold transition-all active:scale-95" onclick="appendNumber(3)">3</button>
+<button class="p-lg bg-surface-container-low hover:bg-surface-container rounded-lg text-headline-md font-bold transition-all active:scale-95" onclick="appendNumber(4)">4</button>
+<button class="p-lg bg-surface-container-low hover:bg-surface-container rounded-lg text-headline-md font-bold transition-all active:scale-95" onclick="appendNumber(5)">5</button>
+<button class="p-lg bg-surface-container-low hover:bg-surface-container rounded-lg text-headline-md font-bold transition-all active:scale-95" onclick="appendNumber(6)">6</button>
+<button class="p-lg bg-surface-container-low hover:bg-surface-container rounded-lg text-headline-md font-bold transition-all active:scale-95" onclick="appendNumber(7)">7</button>
+<button class="p-lg bg-surface-container-low hover:bg-surface-container rounded-lg text-headline-md font-bold transition-all active:scale-95" onclick="appendNumber(8)">8</button>
+<button class="p-lg bg-surface-container-low hover:bg-surface-container rounded-lg text-headline-md font-bold transition-all active:scale-95" onclick="appendNumber(9)">9</button>
+<button class="p-lg bg-surface-container-low hover:bg-surface-container rounded-lg text-headline-md font-bold transition-all active:scale-95" onclick="appendNumber('.')">.</button>
+<button class="p-lg bg-surface-container-low hover:bg-surface-container rounded-lg text-headline-md font-bold transition-all active:scale-95" onclick="appendNumber(0)">0</button>
+<button class="p-lg bg-surface-container-low hover:bg-surface-container rounded-lg text-on-error transition-all active:scale-95" onclick="clearLast()">
+<span class="material-symbols-outlined" data-icon="backspace">backspace</span>
+</button>
+</div>
+</div>
+<!-- Right Side: Form Details -->
+<div class="lg:col-span-7 space-y-lg">
+<!-- Main Form Card -->
+<div class="bg-white rounded-xl shadow-lg p-xl border border-outline-variant space-y-md">
+<!-- Description -->
+<div class="space-y-xs">
+<label class="font-label-md text-label-md text-on-surface-variant">Description</label>
+<div class="relative group">
+<input class="w-full bg-surface-bright border border-outline-variant rounded-lg p-md focus:ring-2 focus:ring-secondary focus:border-secondary outline-none transition-all placeholder:text-outline" placeholder="What was this for?" type="text"/>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-md">
+<!-- Date -->
+<div class="space-y-xs">
+<label class="font-label-md text-label-md text-on-surface-variant">Date</label>
+<div class="relative">
+<input class="w-full bg-surface-bright border border-outline-variant rounded-lg p-md focus:ring-2 focus:ring-secondary focus:border-secondary outline-none transition-all" type="date" value="2023-10-27"/>
+</div>
+</div>
+<!-- Category -->
+<div class="space-y-xs">
+<label class="font-label-md text-label-md text-on-surface-variant">Category</label>
+<select class="w-full bg-surface-bright border border-outline-variant rounded-lg p-md focus:ring-2 focus:ring-secondary focus:border-secondary outline-none transition-all appearance-none cursor-pointer">
+<option value="dining">Dining &amp; Drinks</option>
+<option value="transport">Transport</option>
+<option value="shopping">Shopping</option>
+<option value="health">Health</option>
+<option value="utilities">Utilities</option>
+</select>
+</div>
+</div>
+<!-- Payment Method -->
+<div class="space-y-xs">
+<label class="font-label-md text-label-md text-on-surface-variant">Payment Method</label>
+<div class="flex gap-sm">
+<button class="flex-1 flex items-center justify-center gap-sm p-sm border-2 border-secondary bg-secondary-container/20 rounded-lg text-secondary font-bold transition-all">
+<span class="material-symbols-outlined" data-icon="credit_card">credit_card</span>
+<span class="text-body-sm font-body-sm">Credit</span>
+</button>
+<button class="flex-1 flex items-center justify-center gap-sm p-sm border border-outline-variant bg-surface-bright rounded-lg text-on-surface-variant hover:bg-surface-container transition-all">
+<span class="material-symbols-outlined" data-icon="account_balance">account_balance</span>
+<span class="text-body-sm font-body-sm">Debit</span>
+</button>
+<button class="flex-1 flex items-center justify-center gap-sm p-sm border border-outline-variant bg-surface-bright rounded-lg text-on-surface-variant hover:bg-surface-container transition-all">
+<span class="material-symbols-outlined" data-icon="payments">payments</span>
+<span class="text-body-sm font-body-sm">Cash</span>
+</button>
+</div>
+</div>
+<!-- Expandable Options -->
+<div class="pt-md border-t border-outline-variant space-y-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-sm text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="attachment">attachment</span>
+<span class="text-body-sm">Attach Receipt</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="hidden" id="receipt-upload" type="file"/>
+<span class="text-secondary font-bold text-label-md cursor-pointer hover:underline" onclick="document.getElementById('receipt-upload').click()">Upload</span>
+</label>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-sm text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="label">label</span>
+<span class="text-body-sm">Add Tags</span>
+</div>
+<button class="text-outline hover:text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+</button>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-sm text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="replay">replay</span>
+<span class="text-body-sm">Repeat Expense</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</div>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-col gap-sm">
+<button class="w-full py-lg bg-primary text-on-primary rounded-xl font-headline-md text-headline-md font-bold shadow-lg active:scale-[0.98] transition-all hover:bg-opacity-90">
+                    Save Transaction
+                </button>
+<button class="w-full py-md text-on-surface-variant font-label-md text-label-md hover:bg-surface-container rounded-xl transition-all">
+                    Cancel
+                </button>
+</div>
+</div>
+</div>
+</main>
+<script>
+    let currentAmount = "0.00";
+    const display = document.getElementById('amount-display');
+
+    function appendNumber(num) {
+        if (currentAmount === "0.00") {
+            currentAmount = num.toString();
+        } else {
+            // Prevent multiple decimals
+            if (num === '.' && currentAmount.includes('.')) return;
+            // Limit to 2 decimal places
+            if (currentAmount.includes('.') && currentAmount.split('.')[1].length >= 2) return;
+            currentAmount += num.toString();
+        }
+        updateDisplay();
+    }
+
+    function clearLast() {
+        if (currentAmount.length <= 1) {
+            currentAmount = "0.00";
+        } else {
+            currentAmount = currentAmount.slice(0, -1);
+            if (currentAmount === "" || currentAmount === "0.") currentAmount = "0.00";
+        }
+        updateDisplay();
+    }
+
+    function updateDisplay() {
+        display.value = currentAmount;
+    }
+
+    // Simple button active states for payment method selection
+    const paymentButtons = document.querySelectorAll('.flex.gap-sm button');
+    paymentButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            paymentButtons.forEach(b => {
+                b.classList.remove('border-secondary', 'bg-secondary-container/20', 'text-secondary');
+                b.classList.add('border-outline-variant', 'bg-surface-bright', 'text-on-surface-variant');
+            });
+            btn.classList.add('border-secondary', 'bg-secondary-container/20', 'text-secondary');
+            btn.classList.remove('border-outline-variant', 'bg-surface-bright', 'text-on-surface-variant');
+        });
+    });
+</script>
+</body></html>

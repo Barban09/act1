@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabecera('Movimientos')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container pb-5">
+  <div th:replace="~{fragmentos :: avisos}"></div>
+  <h1 class="h3 mb-3">Movimientos</h1>
+  <form class="row g-2 align-items-end mb-3" method="get" th:action="@{/movimientos}">
+    <div class="col-sm-3"><label class="form-label small" for="mes">Mes</label>
+      <input class="form-control" type="month" id="mes" name="mes" th:value="${mes}"></div>
+    <div class="col-sm-3"><label class="form-label small" for="tipo">Tipo</label>
+      <select class="form-select" id="tipo" name="tipo">
+        <option value="">Todos</option>
+        <option value="GASTO" th:selected="${tipo == 'GASTO'}">Gastos</option>
+        <option value="INGRESO" th:selected="${tipo == 'INGRESO'}">Ingresos</option>
+      </select></div>
+    <div class="col-sm-3"><label class="form-label small" for="categoriaId">Categoría</label>
+      <select class="form-select" id="categoriaId" name="categoriaId">
+        <option value="">Todas</option>
+        <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}" th:selected="${c.id == categoriaId}"></option>
+      </select></div>
+    <div class="col-sm-3 d-flex gap-2">
+      <button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> Filtrar</button>
+      <a class="btn btn-outline-secondary" th:href="@{/movimientos/exportar(mes=${mes},tipo=${tipo},categoriaId=${categoriaId})}"><i class="bi bi-download"></i> CSV</a>
+    </div>
+  </form>
+  <p class="small text-secondary">
+    <span th:text="${movimientos.size()} + ' movimiento(s)'"></span> ·
+    Ingresos <span class="text-success" th:text="${@fmt.euros(totalIngresos)}"></span> ·
+    Gastos <span class="text-danger" th:text="${@fmt.euros(totalGastos)}"></span>
+  </p>
+  <div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead><tr><th>Fecha</th><th>Categoría</th><th>Descripción</th><th class="text-end">Importe</th><th></th></tr></thead>
+    <tbody>
+      <tr th:each="m : ${movimientos}">
+        <td th:text="${@fmt.fecha(m.fecha)}"></td>
+        <td><span class="badge bg-opacity-75" th:classappend="${m.gasto} ? 'text-bg-danger' : 'text-bg-success'" th:text="${m.categoria.nombre}"></span></td>
+        <td th:text="${m.descripcion}"></td>
+        <td class="text-end" th:classappend="${m.gasto} ? 'text-danger' : 'text-success'"
+            th:text="(${m.gasto} ? '-' : '+') + ${@fmt.euros(m.importeCent)}"></td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-secondary" th:href="@{/movimientos/{id}/editar(id=${m.id})}" aria-label="Editar"><i class="bi bi-pencil"></i></a>
+          <form class="d-inline" method="post" th:action="@{/movimientos/{id}/eliminar(id=${m.id})}" data-confirmar="¿Eliminar este movimiento?">
+            <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Eliminar"><i class="bi bi-trash"></i></button>
+          </form>
+        </td>
+      </tr>
+      <tr th:if="${movimientos.isEmpty()}"><td colspan="5" class="text-center text-secondary py-4">No hay movimientos con estos filtros.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</main>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+</body>
+</html>

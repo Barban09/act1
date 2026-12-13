@@ -1,0 +1,19 @@
+# MisGastos - dependencias
+# En Java el equivalente a requirements.txt es pom.xml: Maven descarga solo estas
+# librerías (y sus dependencias transitivas) al compilar. Este fichero las resume.
+
+# Entorno
+JDK 17 o superior (probado con OpenJDK 21)
+Maven 3.9+ (opcional: el proyecto incluye Maven Wrapper, ./mvnw)
+
+# Dependencias (versiones gestionadas por spring-boot-starter-parent 4.2.0)
+org.springframework.boot:spring-boot-starter-web          # Spring MVC + Tomcat embebido
+org.springframework.boot:spring-boot-starter-thymeleaf    # Plantillas HTML
+org.springframework.boot:spring-boot-starter-data-jpa     # JPA / Hibernate
+com.h2database:h2                                         # Base de datos local en fichero
+org.springframework.boot:spring-boot-starter-test         # JUnit 5, Mockito (pruebas, Actividad 2)
+
+# Librerías web incluidas en src/main/resources/static/vendor (sin CDN)
+Bootstrap 5.3.9
+Bootstrap Icons 1.13.2
+Chart.js 4.6.3

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabecera(${idEditar} ? 'Editar movimiento' : 'Nuevo movimiento')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container pb-5">
+  <div th:replace="~{fragmentos :: avisos}"></div>
+  <div class="row justify-content-center"><div class="col-md-7 col-lg-6">
+  <div class="card"><div class="card-body">
+  <h1 class="h4 mb-3" th:text="${idEditar} ? 'Editar movimiento' : 'Nuevo movimiento'"></h1>
+  <form method="post" novalidate th:object="${form}"
+        th:action="${idEditar} ? @{/movimientos/{id}/editar(id=${idEditar})} : @{/movimientos/nuevo}">
+    <div class="btn-group w-100 mb-3" role="group" aria-label="Tipo">
+      <input type="radio" class="btn-check" name="tipo" id="tipo-gasto" value="GASTO" th:checked="*{tipo != 'INGRESO'}">
+      <label class="btn btn-outline-danger" for="tipo-gasto">Gasto</label>
+      <input type="radio" class="btn-check" name="tipo" id="tipo-ingreso" value="INGRESO" th:checked="*{tipo == 'INGRESO'}">
+      <label class="btn btn-outline-success" for="tipo-ingreso">Ingreso</label>
+    </div>
+    <div class="row g-3">
+      <div class="col-6"><label class="form-label" for="importe">Importe (€)</label>
+        <input class="form-control" id="importe" name="importe" inputmode="decimal" placeholder="0,00" th:value="*{importe}" required></div>
+      <div class="col-6"><label class="form-label" for="fecha">Fecha</label>
+        <input class="form-control" type="date" id="fecha" name="fecha" th:value="*{fecha}" required></div>
+      <div class="col-12"><label class="form-label" for="categoriaId">Categoría</label>
+        <select class="form-select" id="categoriaId" name="categoriaId" required>
+          <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"
+                  th:attr="data-tipo=${c.tipo.name()}" th:selected="${c.id == form.categoriaId}"></option>
+        </select></div>
+      <div class="col-12"><label class="form-label" for="descripcion">Descripción <span class="text-secondary small">(opcional)</span></label>
+        <input class="form-control" id="descripcion" name="descripcion" maxlength="200" th:value="*{descripcion}"></div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+      <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Guardar</button>
+      <a class="btn btn-outline-secondary" th:href="@{/movimientos}">Cancelar</a>
+    </div>
+  </form>
+  </div></div></div></div>
+</main>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<script>
+// Muestra solo las categorías del tipo elegido (gasto o ingreso).
+const select = document.getElementById('categoriaId');
+function filtrarCategorias() {
+  const tipo = document.querySelector('input[name=tipo]:checked').value;
+  let primeraVisible = null;
+  for (const op of select.options) {
+    const visible = op.dataset.tipo === tipo;
+    op.hidden = !visible;
+    if (visible && !primeraVisible) primeraVisible = op;
+  }
+  if (!select.selectedOptions[0] || select.selectedOptions[0].hidden) select.value = primeraVisible ? primeraVisible.value : '';
+}
+document.querySelectorAll('input[name=tipo]').forEach(r => r.addEventListener('change', filtrarCategorias));
+filtrarCategorias();
+</script>
+</body>
+</html>

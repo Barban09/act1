@@ -1,0 +1,6 @@
+body { background: #f5f7fa; }
+.bg-primary-subtle-dark { background: #1f4e8c; }
+.card { border: 0; box-shadow: 0 1px 3px rgba(16, 24, 40, .08); }
+.kpi .card-body { padding: 1.1rem 1.25rem; }
+.grafica { position: relative; height: 260px; }
+.table { background: #fff; }

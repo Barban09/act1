@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Presupuesto · MisGastos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "surface": "#f8f9ff", "surface-low": "#eff4ff",
+            "surface-container": "#e5eeff", "surface-container-high": "#dce9ff",
+            "surface-lowest": "#ffffff", "on-surface": "#0b1c30",
+            "on-surface-variant": "#45464d", "outline": "#76777d",
+            "outline-variant": "#c6c6cd", "primary": "#0f172a",
+            "on-primary": "#ffffff", "secondary": "#006a61",
+            "secondary-container": "#86f2e4", "on-secondary-container": "#006f66",
+            "on-tertiary-container": "#009668", "tertiary-fixed-dim": "#4edea3",
+            "on-primary-container": "#7c839b", "primary-container": "#131b2e",
+            "error": "#ba1a1a", "error-container": "#ffdad6", "on-error-container": "#93000a",
+          },
+          fontFamily: { sans: ["Inter", "sans-serif"], mono: ["JetBrains Mono", "monospace"] }
+        }
+      }
+    }
+  </script>
+  <style>
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+    body { font-family: 'Inter', sans-serif; }
+    .card-shadow { box-shadow: 0px 1px 3px rgba(0,0,0,.1), 0px 10px 15px -3px rgba(0,0,0,.05); }
+    .bar-fill { transition: width 1s cubic-bezier(.4,0,.2,1); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen">
+
+<!-- Top Navigation -->
+<header class="fixed top-0 left-0 right-0 h-16 bg-surface-lowest border-b border-outline-variant z-50 px-6 shadow-sm">
+  <div class="max-w-screen-xl mx-auto h-full flex items-center justify-between">
+    <div class="flex items-center gap-8">
+      <a th:href="@{/app}" class="flex items-center gap-2 no-underline">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="#006a61" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7z"/>
+          <path d="M16 12a2 2 0 1 1 0 .001"/>
+        </svg>
+        <div>
+          <div class="font-bold text-lg leading-tight text-primary">MisGastos</div>
+          <div class="text-xs text-on-surface-variant opacity-70">Control financiero</div>
+        </div>
+      </a>
+      <nav class="hidden lg:flex items-center h-16">
+        <a th:href="@{/app}" class="flex items-center gap-1.5 px-4 h-full text-on-surface-variant hover:text-primary text-xs font-semibold transition-colors no-underline">
+          <span class="material-symbols-outlined text-[18px]">dashboard</span>Dashboard
+        </a>
+        <a th:href="@{/transacciones}" class="flex items-center gap-1.5 px-4 h-full text-on-surface-variant hover:text-primary text-xs font-semibold transition-colors no-underline">
+          <span class="material-symbols-outlined text-[18px]">receipt_long</span>Transacciones
+        </a>
+        <a th:href="@{/presupues}" class="flex items-center gap-1.5 px-4 h-full text-primary font-bold border-b-2 border-primary text-xs no-underline">
+          <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24">account_balance_wallet</span>Presupuesto
+        </a>
+      </nav>
+    </div>
+    <a th:href="@{/logout}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-colors no-underline">
+      <span class="material-symbols-outlined text-[16px]">logout</span>Cerrar sesión
+    </a>
+  </div>
+</header>
+
+<main class="pt-20 pb-12 px-6 min-h-screen">
+  <div class="max-w-screen-xl mx-auto space-y-6">
+
+    <!-- Page header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
+      <div>
+        <h2 class="text-3xl font-bold text-on-surface tracking-tight">Presupuesto Mensual</h2>
+        <p class="text-on-surface-variant text-sm mt-1">
+          Gestionando gastos de <strong class="text-on-surface capitalize" th:text="${@fmt.mes(mes)}">mes</strong>
+        </p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="document.getElementById('modal-nueva-categoria').classList.remove('hidden')"
+                class="border border-outline-variant text-on-surface px-4 py-2.5 rounded-lg font-semibold text-sm hover:bg-surface-container active:scale-95 transition-all shadow-sm flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[18px]">add</span>
+          Añadir categoría
+        </button>
+        <button onclick="document.getElementById('modal-editar').classList.remove('hidden')"
+                class="bg-primary text-on-primary px-4 py-2.5 rounded-lg font-semibold text-sm hover:opacity-90 active:scale-95 transition-all shadow-sm flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[18px]">edit</span>
+          Editar presupuestos
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-surface-lowest p-6 rounded-xl card-shadow flex flex-col justify-between h-36">
+        <div>
+          <p class="text-on-surface-variant font-semibold text-xs uppercase tracking-wider">Total Presupuestado</p>
+          <h3 class="text-3xl font-bold text-on-surface mt-1 font-mono" th:text="${@fmt.euros(totalPresupuesto)}">—</h3>
+        </div>
+        <div class="flex items-center gap-1 text-secondary text-xs font-semibold">
+          <span class="material-symbols-outlined text-[14px]">account_balance_wallet</span>
+          <span>Límite mensual total</span>
+        </div>
+      </div>
+      <div class="bg-surface-lowest p-6 rounded-xl card-shadow flex flex-col justify-between h-36 relative overflow-hidden">
+        <div class="relative z-10">
+          <p class="text-on-surface-variant font-semibold text-xs uppercase tracking-wider">Total Gastado</p>
+          <h3 class="text-3xl font-bold text-on-surface mt-1 font-mono" th:text="${@fmt.euros(totalGastado)}">—</h3>
+        </div>
+        <div class="relative z-10 text-xs text-on-surface-variant font-semibold">
+          <span th:text="${porcentajeGlobal} + '% del presupuesto utilizado'">0%</span>
+        </div>
+        <div class="absolute -right-4 -bottom-4 opacity-5 pointer-events-none">
+          <span class="material-symbols-outlined text-[120px]">payments</span>
+        </div>
+      </div>
+      <div class="bg-primary text-on-primary p-6 rounded-xl card-shadow flex flex-col justify-between h-36">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider opacity-70">Restante</p>
+          <h3 class="text-3xl font-bold mt-1 font-mono"
+              th:text="${@fmt.euros(restante)}"
+              th:classappend="${restante < 0} ? 'text-red-400' : ''">—</h3>
+        </div>
+        <a th:href="@{/transacciones}" class="flex items-center gap-1 text-xs font-semibold text-[#6bd8cb] hover:underline no-underline">
+          Ver transacciones <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Budget cards grid -->
+    <section>
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-semibold text-on-surface">Categorías</h3>
+      </div>
+
+      <div th:if="${categorias.isEmpty()}" class="bg-surface-lowest rounded-xl card-shadow border-2 border-dashed border-outline-variant p-12 text-center">
+        <span class="material-symbols-outlined text-5xl text-outline-variant mb-3 block">account_balance_wallet</span>
+        <p class="text-on-surface-variant font-medium">No hay presupuestos definidos.</p>
+        <p class="text-sm text-outline mt-1">Haz clic en "Editar presupuestos" para definir límites por categoría.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <!-- Budget card per category -->
+        <div th:each="c : ${categorias}"
+             class="bg-surface-lowest p-6 rounded-xl card-shadow hover:scale-[1.02] transition-transform cursor-pointer border border-transparent"
+             th:classappend="${c.estado().name() == 'EXCEDIDO'} ? 'border-error/20' : 'hover:border-outline-variant'">
+          <div class="flex items-start justify-between mb-4">
+            <div class="p-3 rounded-lg"
+                 th:classappend="${c.estado().name() == 'EXCEDIDO'} ? 'bg-error text-white' : (${c.estado().name() == 'AVISO'} ? 'bg-surface-container text-on-tertiary-container' : 'bg-secondary-container text-on-secondary-container')">
+              <span class="material-symbols-outlined">category</span>
+            </div>
+          </div>
+          <h4 class="text-base font-semibold text-on-surface mb-1" th:text="${c.nombre()}">—</h4>
+          <div class="flex items-baseline gap-1.5 mb-4">
+            <span class="font-mono text-xl font-bold"
+                  th:classappend="${c.estado().name() == 'EXCEDIDO'} ? 'text-error' : 'text-on-surface'"
+                  th:text="${@fmt.euros(c.gastadoCent())}">—</span>
+            <span class="text-on-surface-variant text-sm" th:text="'de ' + ${@fmt.euros(c.presupuestoCent())}">—</span>
+          </div>
+          <div class="space-y-1.5">
+            <div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+              <div class="h-full rounded-full bar-fill"
+                   th:classappend="${c.estado().name() == 'EXCEDIDO'} ? 'bg-error' : (${c.estado().name() == 'AVISO'} ? 'bg-on-tertiary-container' : 'bg-secondary')"
+                   th:style="'width: ' + ${T(java.lang.Math).min(c.porcentaje(), 100)} + '%'"></div>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold uppercase"
+                    th:classappend="${c.estado().name() == 'EXCEDIDO'} ? 'text-error' : (${c.estado().name() == 'AVISO'} ? 'text-on-tertiary-container' : 'text-secondary')"
+                    th:text="${c.estado().name() == 'OK'} ? 'En control' : (${c.estado().name() == 'AVISO'} ? 'Cerca del límite' : (${c.estado().name() == 'EXCEDIDO'} ? 'Excedido' : '—'))">—</span>
+              <span class="text-xs text-on-surface-variant" th:text="${c.porcentaje()} + '%'">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Alerts -->
+    <div th:if="${ok}" class="bg-[#e6f4ea] text-[#1e4620] border border-[#a8d5b5] rounded-lg px-4 py-3 text-sm font-medium flex items-center gap-2">
+      <span class="material-symbols-outlined text-[18px]">check_circle</span>
+      <span th:text="${ok}"></span>
+    </div>
+    <div th:if="${error}" class="bg-error-container text-on-error-container border border-error/20 rounded-lg px-4 py-3 text-sm font-medium flex items-center gap-2">
+      <span class="material-symbols-outlined text-[18px]">error</span>
+      <span th:text="${error}"></span>
+    </div>
+
+  </div>
+</main>
+
+<!-- Modal nueva categoría -->
+<div id="modal-nueva-categoria" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+  <div class="bg-surface-lowest rounded-2xl shadow-2xl w-full max-w-sm mx-4">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-outline-variant">
+      <h3 class="text-lg font-semibold text-on-surface">Nueva categoría</h3>
+      <button onclick="document.getElementById('modal-nueva-categoria').classList.add('hidden')"
+              class="p-1.5 hover:bg-surface-container rounded-lg text-on-surface-variant transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <form th:action="@{/presupues/nueva-categoria}" method="post" class="px-6 py-5 space-y-4">
+      <div class="space-y-1.5">
+        <label class="text-xs font-semibold text-on-surface-variant">Nombre</label>
+        <input type="text" name="nombre" required maxlength="40"
+               placeholder="Ej: Alimentación, Transporte…"
+               class="w-full border border-outline-variant rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-secondary outline-none bg-surface"/>
+      </div>
+      <div class="space-y-1.5">
+        <label class="text-xs font-semibold text-on-surface-variant">Tipo</label>
+        <div class="flex gap-3">
+          <label class="flex-1 flex items-center justify-center gap-1.5 p-2.5 rounded-lg border-2 cursor-pointer transition-all"
+                 id="tipo-label-gasto" style="border-color:#0f172a;background:#0f172a;color:white;">
+            <input type="radio" name="tipo" value="GASTO" class="sr-only" checked
+                   onchange="document.getElementById('tipo-label-gasto').style.cssText='border-color:#0f172a;background:#0f172a;color:white;';document.getElementById('tipo-label-ingreso').style.cssText='border-color:#c6c6cd;background:white;color:#45464d;'"/>
+            <span class="material-symbols-outlined text-[16px]">shopping_bag</span>
+            <span class="text-xs font-bold">Gasto</span>
+          </label>
+          <label class="flex-1 flex items-center justify-center gap-1.5 p-2.5 rounded-lg border-2 cursor-pointer transition-all"
+                 id="tipo-label-ingreso" style="border-color:#c6c6cd;background:white;color:#45464d;">
+            <input type="radio" name="tipo" value="INGRESO" class="sr-only"
+                   onchange="document.getElementById('tipo-label-ingreso').style.cssText='border-color:#006a61;background:#006a61;color:white;';document.getElementById('tipo-label-gasto').style.cssText='border-color:#c6c6cd;background:white;color:#45464d;'"/>
+            <span class="material-symbols-outlined text-[16px]">payments</span>
+            <span class="text-xs font-bold">Ingreso</span>
+          </label>
+        </div>
+      </div>
+      <div class="flex gap-3 pt-1">
+        <button type="button" onclick="document.getElementById('modal-nueva-categoria').classList.add('hidden')"
+                class="flex-1 py-2.5 border border-outline-variant rounded-lg text-sm font-semibold text-on-surface-variant hover:bg-surface-container transition-colors">
+          Cancelar
+        </button>
+        <button type="submit"
+                class="flex-1 py-2.5 bg-primary text-on-primary rounded-lg text-sm font-semibold hover:opacity-90 transition-all">
+          Crear
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal editar presupuestos -->
+<div id="modal-editar" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+  <div class="bg-surface-lowest rounded-2xl shadow-2xl w-full max-w-lg mx-4 max-h-[90vh] flex flex-col">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-outline-variant">
+      <h3 class="text-lg font-semibold text-on-surface">Editar presupuestos</h3>
+      <button onclick="document.getElementById('modal-editar').classList.add('hidden')"
+              class="p-1.5 hover:bg-surface-container rounded-lg text-on-surface-variant transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <form th:action="@{/presupues}" method="post" class="overflow-y-auto px-6 py-4 space-y-4 flex-1">
+      <p class="text-sm text-on-surface-variant">Introduce el límite mensual para cada categoría. Deja en blanco para sin límite.</p>
+      <div th:each="c : ${categoriasForm}" class="flex items-center gap-4">
+        <label class="text-sm font-medium text-on-surface w-40 shrink-0" th:text="${c.nombre}">—</label>
+        <div class="relative flex-1">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">€</span>
+          <input type="number" step="0.01" min="0"
+                 th:name="'p_' + ${c.id}"
+                 th:value="${c.presupuestoCent != null} ? ${c.presupuestoCent / 100.0} : ''"
+                 placeholder="Sin límite"
+                 class="w-full pl-7 pr-4 py-2 border border-outline-variant rounded-lg text-sm focus:ring-2 focus:ring-secondary outline-none bg-surface"/>
+        </div>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button type="button" onclick="document.getElementById('modal-editar').classList.add('hidden')"
+                class="flex-1 py-2.5 border border-outline-variant rounded-lg text-sm font-semibold text-on-surface-variant hover:bg-surface-container transition-colors">
+          Cancelar
+        </button>
+        <button type="submit"
+                class="flex-1 py-2.5 bg-primary text-on-primary rounded-lg text-sm font-semibold hover:opacity-90 transition-all">
+          Guardar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Mobile FAB -->
+<button onclick="document.getElementById('modal-editar').classList.remove('hidden')"
+        class="fixed bottom-6 right-6 bg-primary text-on-primary w-14 h-14 rounded-full flex items-center justify-center shadow-2xl md:hidden z-40">
+  <span class="material-symbols-outlined">add</span>
+</button>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.bar-fill').forEach(bar => {
+      const w = bar.style.width;
+      bar.style.width = '0%';
+      setTimeout(() => { bar.style.width = w; }, 100);
+    });
+  });
+</script>
+</body>
+</html>

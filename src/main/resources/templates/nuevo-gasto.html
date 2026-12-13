@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nuevo Gasto · MisGastos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "surface": "#f8f9ff", "surface-low": "#eff4ff",
+            "surface-container": "#e5eeff", "surface-container-high": "#dce9ff",
+            "surface-lowest": "#ffffff", "on-surface": "#0b1c30",
+            "on-surface-variant": "#45464d", "outline": "#76777d",
+            "outline-variant": "#c6c6cd", "primary": "#0f172a",
+            "on-primary": "#ffffff", "secondary": "#006a61",
+            "secondary-container": "#86f2e4", "on-secondary-container": "#006f66",
+            "error": "#ba1a1a", "error-container": "#ffdad6", "on-error-container": "#93000a",
+          },
+          fontFamily: { sans: ["Inter", "sans-serif"], mono: ["JetBrains Mono", "monospace"] }
+        }
+      }
+    }
+  </script>
+  <style>
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen">
+
+<!-- Top Navigation -->
+<header class="fixed top-0 left-0 right-0 h-16 bg-surface-lowest border-b border-outline-variant z-50 px-6 shadow-sm">
+  <div class="max-w-screen-xl mx-auto h-full flex items-center justify-between">
+    <div class="flex items-center gap-8">
+      <a th:href="@{/app}" class="flex items-center gap-2 no-underline">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="#006a61" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7z"/>
+          <path d="M16 12a2 2 0 1 1 0 .001"/>
+        </svg>
+        <div>
+          <div class="font-bold text-lg leading-tight text-primary">MisGastos</div>
+          <div class="text-xs text-on-surface-variant opacity-70">Control financiero</div>
+        </div>
+      </a>
+      <nav class="hidden lg:flex items-center h-16">
+        <a th:href="@{/app}" class="flex items-center gap-1.5 px-4 h-full text-on-surface-variant hover:text-primary text-xs font-semibold transition-colors no-underline">
+          <span class="material-symbols-outlined text-[18px]">dashboard</span>Dashboard
+        </a>
+        <a th:href="@{/transacciones}" class="flex items-center gap-1.5 px-4 h-full text-on-surface-variant hover:text-primary text-xs font-semibold transition-colors no-underline">
+          <span class="material-symbols-outlined text-[18px]">receipt_long</span>Transacciones
+        </a>
+        <a th:href="@{/nuevo-gasto}" class="flex items-center gap-1.5 px-4 h-full text-primary font-bold border-b-2 border-primary text-xs no-underline">
+          <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24">add_circle</span>Nuevo gasto
+        </a>
+        <a th:href="@{/presupues}" class="flex items-center gap-1.5 px-4 h-full text-on-surface-variant hover:text-primary text-xs font-semibold transition-colors no-underline">
+          <span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>Presupuesto
+        </a>
+      </nav>
+    </div>
+    <a th:href="@{/logout}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-colors no-underline">
+      <span class="material-symbols-outlined text-[16px]">logout</span>Cerrar sesión
+    </a>
+  </div>
+</header>
+
+<!-- Sub-header -->
+<div class="pt-16 bg-surface-lowest border-b border-outline-variant">
+  <div class="max-w-screen-xl mx-auto px-6 h-12 flex items-center justify-between">
+    <h2 class="text-base font-bold text-on-surface">Nuevo Gasto</h2>
+  </div>
+</div>
+
+<!-- Main Content -->
+<main class="min-h-screen flex flex-col items-center py-8 px-6">
+  <div class="max-w-4xl w-full">
+
+    <!-- Error alert -->
+    <div th:if="${error}" class="bg-error-container text-on-error-container border border-error/20 rounded-lg px-4 py-3 text-sm font-medium flex items-center gap-2 mb-6">
+      <span class="material-symbols-outlined text-[18px]">error</span>
+      <span th:text="${error}"></span>
+    </div>
+
+    <form th:action="@{/nuevo-gasto}" th:object="${form}" method="post"
+          class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Hidden importe populated by keypad (th:field genera id="importe") -->
+      <input type="hidden" th:field="*{importe}"/>
+
+      <!-- Left: Amount + Keypad -->
+      <div class="lg:col-span-5 bg-surface-lowest rounded-xl shadow-lg p-6 border border-outline-variant flex flex-col h-full justify-between">
+        <div>
+          <span class="text-xs font-bold text-secondary tracking-widest uppercase">Importe</span>
+          <div class="mt-2 flex items-baseline gap-1">
+            <span class="text-2xl font-bold text-on-surface">€</span>
+            <span id="amount-display" class="w-full bg-transparent text-4xl font-bold text-on-surface tracking-tight font-mono">0.00</span>
+          </div>
+          <!-- Tipo toggle -->
+          <div class="flex gap-2 mt-4">
+            <label class="flex-1 flex items-center justify-center gap-1.5 p-2 rounded-lg border-2 cursor-pointer transition-all"
+                   id="label-gasto"
+                   style="border-color: #0f172a; background: #0f172a; color: white;">
+              <input type="radio" th:field="*{tipo}" value="GASTO" class="sr-only"/>
+              <span class="material-symbols-outlined text-[16px]">shopping_bag</span>
+              <span class="text-xs font-bold">Gasto</span>
+            </label>
+            <label class="flex-1 flex items-center justify-center gap-1.5 p-2 rounded-lg border-2 cursor-pointer transition-all"
+                   id="label-ingreso"
+                   style="border-color: #c6c6cd; background: white; color: #45464d;">
+              <input type="radio" th:field="*{tipo}" value="INGRESO" class="sr-only"/>
+              <span class="material-symbols-outlined text-[16px]">payments</span>
+              <span class="text-xs font-bold">Ingreso</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Numeric Keypad -->
+        <div id="keypad-grid" class="grid grid-cols-3 gap-2 mt-6">
+          <button type="button" data-num="1" class="keypad-btn p-4 rounded-lg text-xl font-bold transition-all active:scale-95" style="background:#eff4ff;">1</button>
+          <button type="button" data-num="2" class="keypad-btn p-4 rounded-lg text-xl font-bold transition-all active:scale-95" style="background:#eff4ff;">2</button>
+          <button type="button" data-num="3" class="keypad-btn p-4 rounded-lg text-xl font-bold transition-all active:scale-95" style="background:#eff4ff;">3</button>
+          <button type="button" data-num="4" class="keypad-btn p-4 rounded-lg text-xl font-bold transition-all active:scale-95" style="background:#eff4ff;">4</button>
+          <button type="button" data-num="5" class="keypad-btn p-4 rounded-lg text-xl font-bold transition-all active:scale-95" style="background:#eff4ff;">5</button>
+          <button type="button" data-num="6" class="keypad-btn p-4 rounded-lg text-xl font-bold transition-all active:scale-95" style="background:#eff4ff;">6</button>
+          <button type="button" data-num="7" class="keypad-btn p-4 rounded-lg text-xl font-bold transition-all active:scale-95" style="background:#eff4ff;">7</button>
+          <button type="button" data-num="8" class="keypad-btn p-4 rounded-lg text-xl font-bold transition-all active:scale-95" style="background:#eff4ff;">8</button>
+          <button type="button" data-num="9" class="keypad-btn p-4 rounded-lg text-xl font-bold transition-all active:scale-95" style="background:#eff4ff;">9</button>
+          <button type="button" data-num="." class="keypad-btn p-4 rounded-lg text-xl font-bold transition-all active:scale-95" style="background:#eff4ff;">.</button>
+          <button type="button" data-num="0" class="keypad-btn p-4 rounded-lg text-xl font-bold transition-all active:scale-95" style="background:#eff4ff;">0</button>
+          <button type="button" data-num="backspace" class="keypad-btn p-4 rounded-lg transition-all active:scale-95" style="background:#eff4ff;color:#ba1a1a;">
+            <span class="material-symbols-outlined">backspace</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Form Details -->
+      <div class="lg:col-span-7 space-y-5">
+        <div class="bg-surface-lowest rounded-xl shadow-lg p-6 border border-outline-variant space-y-4">
+
+          <!-- Descripción -->
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-on-surface-variant">Descripción</label>
+            <input type="text" th:field="*{descripcion}"
+                   placeholder="¿Para qué fue este gasto?"
+                   class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-secondary focus:border-secondary outline-none transition-all placeholder:text-outline"/>
+          </div>
+
+          <!-- Fecha + Categoría -->
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-xs font-semibold text-on-surface-variant">Fecha</label>
+              <input type="date" th:field="*{fecha}"
+                     class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-secondary outline-none transition-all"/>
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-semibold text-on-surface-variant">Categoría</label>
+              <select th:field="*{categoriaId}"
+                      class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-secondary outline-none transition-all">
+                <option value="">Selecciona categoría</option>
+                <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"></option>
+              </select>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col gap-3">
+          <button type="submit"
+                  class="w-full py-4 bg-primary text-on-primary rounded-xl font-bold text-base shadow-lg active:scale-[0.98] transition-all hover:opacity-90">
+            Guardar Movimiento
+          </button>
+          <a th:href="@{/transacciones}"
+             class="w-full py-3 text-center text-on-surface-variant font-semibold text-sm hover:bg-surface-container rounded-xl transition-all no-underline block">
+            Cancelar
+          </a>
+        </div>
+      </div>
+
+    </form>
+  </div>
+</main>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var currentAmount = "0.00";
+
+    function updateDisplay() {
+      var display = document.getElementById('amount-display');
+      var hidden = document.getElementById('importe');
+      if (display) display.textContent = currentAmount;
+      if (hidden) hidden.value = currentAmount;
+    }
+
+    // Initialize hidden field
+    updateDisplay();
+
+    // Keypad event delegation
+    var keypad = document.getElementById('keypad-grid');
+    if (keypad) {
+      keypad.addEventListener('click', function(e) {
+        var btn = e.target.closest('[data-num]');
+        if (!btn) return;
+        var num = btn.getAttribute('data-num');
+        if (num === 'backspace') {
+          if (currentAmount.length <= 1) {
+            currentAmount = "0.00";
+          } else {
+            currentAmount = currentAmount.slice(0, -1);
+            if (currentAmount === "" || currentAmount === "0.") currentAmount = "0.00";
+          }
+        } else {
+          if (currentAmount === "0.00") {
+            currentAmount = (num === '.') ? "0." : num;
+          } else {
+            if (num === '.' && currentAmount.indexOf('.') !== -1) return;
+            if (currentAmount.indexOf('.') !== -1 && currentAmount.split('.')[1].length >= 2) return;
+            currentAmount += num;
+          }
+        }
+        updateDisplay();
+      });
+    }
+
+    // Tipo toggle styling
+    var radioInputs = document.querySelectorAll('input[type="radio"][name="tipo"]');
+    radioInputs.forEach(function(radio) {
+      radio.addEventListener('change', function() {
+        var gastoChecked = document.querySelector('input[value="GASTO"]').checked;
+        var labelGasto = document.getElementById('label-gasto');
+        var labelIngreso = document.getElementById('label-ingreso');
+        if (gastoChecked) {
+          labelGasto.style.cssText = 'border-color:#0f172a;background:#0f172a;color:white;';
+          labelIngreso.style.cssText = 'border-color:#c6c6cd;background:white;color:#45464d;';
+        } else {
+          labelIngreso.style.cssText = 'border-color:#006a61;background:#006a61;color:white;';
+          labelGasto.style.cssText = 'border-color:#c6c6cd;background:white;color:#45464d;';
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>
