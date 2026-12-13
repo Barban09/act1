@@ -205,25 +205,45 @@
       keypad.addEventListener('click', function(e) {
         var btn = e.target.closest('[data-num]');
         if (!btn) return;
-        var num = btn.getAttribute('data-num');
-        if (num === 'backspace') {
-          if (currentAmount.length <= 1) {
-            currentAmount = "0.00";
-          } else {
-            currentAmount = currentAmount.slice(0, -1);
-            if (currentAmount === "" || currentAmount === "0.") currentAmount = "0.00";
-          }
-        } else {
-          if (currentAmount === "0.00") {
-            currentAmount = (num === '.') ? "0." : num;
-          } else {
-            if (num === '.' && currentAmount.indexOf('.') !== -1) return;
-            if (currentAmount.indexOf('.') !== -1 && currentAmount.split('.')[1].length >= 2) return;
-            currentAmount += num;
-          }
-        }
-        updateDisplay();
+        simulateKey(btn.getAttribute('data-num'));
       });
+    }
+
+    // Physical keyboard support for the amount
+    document.addEventListener('keydown', function(e) {
+      var tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      var key = e.key;
+      if (key >= '0' && key <= '9') {
+        e.preventDefault();
+        simulateKey(key);
+      } else if (key === '.' || key === ',') {
+        e.preventDefault();
+        simulateKey('.');
+      } else if (key === 'Backspace' || key === 'Delete') {
+        e.preventDefault();
+        simulateKey('backspace');
+      }
+    });
+
+    function simulateKey(num) {
+      if (num === 'backspace') {
+        if (currentAmount.length <= 1) {
+          currentAmount = "0.00";
+        } else {
+          currentAmount = currentAmount.slice(0, -1);
+          if (currentAmount === "" || currentAmount === "0.") currentAmount = "0.00";
+        }
+      } else {
+        if (currentAmount === "0.00") {
+          currentAmount = (num === '.') ? "0." : num;
+        } else {
+          if (num === '.' && currentAmount.indexOf('.') !== -1) return;
+          if (currentAmount.indexOf('.') !== -1 && currentAmount.split('.')[1].length >= 2) return;
+          currentAmount += num;
+        }
+      }
+      updateDisplay();
     }
 
     // Tipo toggle styling
