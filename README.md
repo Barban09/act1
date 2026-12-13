@@ -82,10 +82,19 @@ Al arrancar por primera vez, la aplicación carga automáticamente:
 
 ## Base de datos
 
-La base de datos H2 se guarda en `./data/misgastos.mv.db`. La consola web está disponible en:
+La base de datos H2 se guarda en el directorio personal del usuario que ejecuta la aplicación:
+
+| Sistema operativo | Ruta |
+|-------------------|------|
+| Windows | `C:\Users\<tu-usuario>\.misgastos\data\misgastos.mv.db` |
+| macOS / Linux | `~/.misgastos/data/misgastos.mv.db` |
+
+La carpeta se crea automáticamente en el primer arranque.
+
+La consola web está disponible en:
 
 **http://localhost:8080/h2-console**
 
-- JDBC URL: `jdbc:h2:file:./data/misgastos`
+- JDBC URL: `jdbc:h2:file:~/.misgastos/data/misgastos` *(reemplaza `~` por tu ruta completa en Windows)*
 - Usuario: `sa`
 - Contraseña: *(vacía)*

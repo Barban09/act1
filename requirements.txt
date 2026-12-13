@@ -3,17 +3,29 @@
 # librerías (y sus dependencias transitivas) al compilar. Este fichero las resume.
 
 # Entorno
-JDK 17 o superior (probado con OpenJDK 21)
+JDK 17 o superior (probado con OpenJDK 25.0.5)
 Maven 3.9+ (opcional: el proyecto incluye Maven Wrapper, ./mvnw)
 
 # Dependencias (versiones gestionadas por spring-boot-starter-parent 4.2.0)
 org.springframework.boot:spring-boot-starter-web          # Spring MVC + Tomcat embebido
-org.springframework.boot:spring-boot-starter-thymeleaf    # Plantillas HTML
-org.springframework.boot:spring-boot-starter-data-jpa     # JPA / Hibernate
-com.h2database:h2                                         # Base de datos local en fichero
-org.springframework.boot:spring-boot-starter-test         # JUnit 5, Mockito (pruebas, Actividad 2)
+org.springframework.boot:spring-boot-starter-thymeleaf    # Plantillas HTML con Thymeleaf
+org.springframework.boot:spring-boot-starter-data-jpa     # JPA / Hibernate ORM
+org.springframework.boot:spring-boot-devtools             # Reinicio automático en desarrollo
+org.springframework.boot:spring-boot-starter-test         # JUnit 5, Mockito (pruebas)
+org.springframework.security:spring-security-crypto       # BCryptPasswordEncoder para contraseñas
+com.h2database:h2                                         # Base de datos embebida en fichero (.mv.db)
 
-# Librerías web incluidas en src/main/resources/static/vendor (sin CDN)
-Bootstrap 5.3.9
-Bootstrap Icons 1.13.2
-Chart.js 4.6.3
+# Configuración de base de datos (application.properties)
+# Motor:      H2 2.5.252 (fichero local, no en memoria)
+# Ruta:       ${user.home}/.misgastos/data/misgastos.mv.db
+# Opciones:   WRITE_DELAY=0 (escritura inmediata), FILE_LOCK=NO (sin bloqueo de archivo)
+# DDL:        spring.jpa.hibernate.ddl-auto=update (actualiza esquema sin borrar datos)
+# Dialecto:   org.hibernate.dialect.H2Dialect
+
+# Librerías frontend (CDN en desarrollo, incluidas en /vendor para producción offline)
+Tailwind CSS 3 (CDN)                                      # Estilos utilitarios
+Google Fonts - Inter + JetBrains Mono (CDN)               # Tipografía
+Google Material Symbols (CDN)                             # Iconografía
+Bootstrap 5.3.9 (vendor)                                  # Componentes base
+Bootstrap Icons 1.13.2 (vendor)                           # Iconos Bootstrap
+Chart.js 4.6.3 (vendor)                                   # Gráficos (barras, tarta, evolución)
