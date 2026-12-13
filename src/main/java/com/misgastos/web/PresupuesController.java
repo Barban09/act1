@@ -32,18 +32,18 @@ public class PresupuesController {
     @GetMapping
     public String ver(Model model) {
         var r = resumen.resumen(YearMonth.now());
-        var cats = r.categorias().stream()
+        var catsConPresupuesto = r.categorias().stream()
                 .filter(c -> c.presupuestoCent() != null)
                 .toList();
-        long totalPresupuesto = cats.stream()
-                .mapToLong(c -> c.presupuestoCent() != null ? c.presupuestoCent() : 0).sum();
-        long totalGastado = cats.stream()
+        long totalPresupuesto = catsConPresupuesto.stream()
+                .mapToLong(ResumenService.LineaCategoria::presupuestoCent).sum();
+        long totalGastado = catsConPresupuesto.stream()
                 .mapToLong(ResumenService.LineaCategoria::gastadoCent).sum();
         long restante = totalPresupuesto - totalGastado;
         int porcentajeGlobal = totalPresupuesto > 0
                 ? (int) Math.min(100, totalGastado * 100 / totalPresupuesto) : 0;
 
-        model.addAttribute("categorias", cats);
+        model.addAttribute("categorias", r.categorias());
         model.addAttribute("categoriasForm", categorias.listar(Tipo.GASTO));
         model.addAttribute("totalPresupuesto", totalPresupuesto);
         model.addAttribute("totalGastado", totalGastado);
@@ -56,9 +56,13 @@ public class PresupuesController {
     @PostMapping("/nueva-categoria")
     public String nuevaCategoria(@RequestParam(required = false) String nombre,
                                  @RequestParam(required = false) String tipo,
+                                 @RequestParam(required = false) String presupuesto,
                                  RedirectAttributes flash) {
         try {
-            categorias.crear(nombre, tipo);
+            var cat = categorias.crear(nombre, tipo);
+            if (presupuesto != null && !presupuesto.isBlank()) {
+                categorias.fijarPresupuesto(cat.getId(), presupuesto);
+            }
             flash.addFlashAttribute("ok", "Categoría «" + (nombre != null ? nombre.trim() : "") + "» creada.");
         } catch (ErrorValidacion e) {
             flash.addFlashAttribute("error", e.getMessage());

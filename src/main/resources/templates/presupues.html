@@ -159,19 +159,19 @@
             <span class="font-mono text-xl font-bold"
                   th:classappend="${c.estado().name() == 'EXCEDIDO'} ? 'text-error' : 'text-on-surface'"
                   th:text="${@fmt.euros(c.gastadoCent())}">—</span>
-            <span class="text-on-surface-variant text-sm" th:text="'de ' + ${@fmt.euros(c.presupuestoCent())}">—</span>
+            <span class="text-on-surface-variant text-sm" th:text="${c.presupuestoCent() != null ? 'de ' + @fmt.euros(c.presupuestoCent()) : 'Sin límite'}">—</span>
           </div>
           <div class="space-y-1.5">
             <div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
               <div class="h-full rounded-full bar-fill"
                    th:classappend="${c.estado().name() == 'EXCEDIDO'} ? 'bg-error' : (${c.estado().name() == 'AVISO'} ? 'bg-on-tertiary-container' : 'bg-secondary')"
-                   th:style="'width: ' + ${T(java.lang.Math).min(c.porcentaje(), 100)} + '%'"></div>
+                   th:style="'width: ' + ${c.porcentaje() != null ? T(java.lang.Math).min(c.porcentaje(), 100) : 0} + '%'"></div>
             </div>
             <div class="flex justify-between items-center">
               <span class="text-xs font-bold uppercase"
                     th:classappend="${c.estado().name() == 'EXCEDIDO'} ? 'text-error' : (${c.estado().name() == 'AVISO'} ? 'text-on-tertiary-container' : 'text-secondary')"
-                    th:text="${c.estado().name() == 'OK'} ? 'En control' : (${c.estado().name() == 'AVISO'} ? 'Cerca del límite' : (${c.estado().name() == 'EXCEDIDO'} ? 'Excedido' : '—'))">—</span>
-              <span class="text-xs text-on-surface-variant" th:text="${c.porcentaje()} + '%'">0%</span>
+                    th:text="${c.estado().name() == 'OK'} ? 'En control' : (${c.estado().name() == 'AVISO'} ? 'Cerca del límite' : (${c.estado().name() == 'EXCEDIDO'} ? 'Excedido' : 'Sin presupuesto'))">—</span>
+              <span class="text-xs text-on-surface-variant" th:text="${c.porcentaje() != null ? c.porcentaje() + '%' : '—'}">0%</span>
             </div>
           </div>
         </div>
@@ -214,17 +214,26 @@
           <label class="flex-1 flex items-center justify-center gap-1.5 p-2.5 rounded-lg border-2 cursor-pointer transition-all"
                  id="tipo-label-gasto" style="border-color:#0f172a;background:#0f172a;color:white;">
             <input type="radio" name="tipo" value="GASTO" class="sr-only" checked
-                   onchange="document.getElementById('tipo-label-gasto').style.cssText='border-color:#0f172a;background:#0f172a;color:white;';document.getElementById('tipo-label-ingreso').style.cssText='border-color:#c6c6cd;background:white;color:#45464d;'"/>
+                   onchange="document.getElementById('tipo-label-gasto').style.cssText='border-color:#0f172a;background:#0f172a;color:white;';document.getElementById('tipo-label-ingreso').style.cssText='border-color:#c6c6cd;background:white;color:#45464d;';document.getElementById('campo-presupuesto').style.display='';"/>
             <span class="material-symbols-outlined text-[16px]">shopping_bag</span>
             <span class="text-xs font-bold">Gasto</span>
           </label>
           <label class="flex-1 flex items-center justify-center gap-1.5 p-2.5 rounded-lg border-2 cursor-pointer transition-all"
                  id="tipo-label-ingreso" style="border-color:#c6c6cd;background:white;color:#45464d;">
             <input type="radio" name="tipo" value="INGRESO" class="sr-only"
-                   onchange="document.getElementById('tipo-label-ingreso').style.cssText='border-color:#006a61;background:#006a61;color:white;';document.getElementById('tipo-label-gasto').style.cssText='border-color:#c6c6cd;background:white;color:#45464d;'"/>
+                   onchange="document.getElementById('tipo-label-ingreso').style.cssText='border-color:#006a61;background:#006a61;color:white;';document.getElementById('tipo-label-gasto').style.cssText='border-color:#c6c6cd;background:white;color:#45464d;';document.getElementById('campo-presupuesto').style.display='none';"/>
             <span class="material-symbols-outlined text-[16px]">payments</span>
             <span class="text-xs font-bold">Ingreso</span>
           </label>
+        </div>
+      </div>
+      <div id="campo-presupuesto" class="space-y-1.5">
+        <label class="text-xs font-semibold text-on-surface-variant">Presupuesto mensual <span class="font-normal opacity-60">(opcional)</span></label>
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">€</span>
+          <input type="number" name="presupuesto" step="0.01" min="0"
+                 placeholder="Sin límite"
+                 class="w-full pl-7 pr-4 py-2.5 border border-outline-variant rounded-lg text-sm focus:ring-2 focus:ring-secondary outline-none bg-surface"/>
         </div>
       </div>
       <div class="flex gap-3 pt-1">
