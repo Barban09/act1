@@ -80,6 +80,76 @@ Al arrancar por primera vez, la aplicación carga automáticamente:
 - **Presupuesto** — seguimiento de límites mensuales por categoría
 - **Registro / Login** — autenticación con contraseña cifrada (BCrypt)
 
+## Entorno de pruebas
+
+### Ejecutar los tests
+
+**Linux / macOS:**
+```bash
+./mvnw test
+```
+
+**Windows:**
+```cmd
+.\mvnw.cmd test
+```
+
+Los tests se ejecutan contra una base de datos H2 en memoria que se crea y destruye automáticamente en cada ejecución. No afectan ni modifican los datos de la aplicación.
+
+### Resultado esperado
+
+```
+Tests run: 129, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+### Log de resultados
+
+Tras cada ejecución se genera automáticamente un reporte técnico en:
+
+```
+target/test-logs/resultados.log
+```
+
+El log muestra, por cada test: prioridad, tipo, funcionalidad, nombre del método, código ejecutado y resultado (✅ PASADO / ❌ FALLADO). Los tests aparecen ordenados por prioridad: **ALTA → MEDIA → BAJA**.
+
+> **Nota:** la carpeta `target/` es generada por Maven. Si se ejecuta `mvnw clean`, el log desaparece y se regenera en la siguiente ejecución de tests.
+
+### Estructura de los tests
+
+```
+src/test/java/com/misgastos/
+├── BaseTest.java               # Configuración compartida (MockMvc, sesión, BD)
+├── TestResultLogger.java       # Extensión JUnit 5 que genera el log
+├── TestInfo.java               # Anotación para etiquetar prioridad y tipo
+├── servicio/                   # Tests unitarios y de integración de servicios
+│   ├── ImportesTest.java           [ALTA - Unitario]
+│   ├── ValidacionesTest.java       [ALTA - Unitario]
+│   ├── ResumenServiceTest.java     [ALTA - Unitario]
+│   ├── UsuarioServiceTest.java     [ALTA - Integración]
+│   ├── MovimientoServiceTest.java  [ALTA - Integración]
+│   ├── CreacionCategoriaTest.java  [MEDIA - Integración]
+│   ├── CreacionEdicionMovimientoTest.java [MEDIA - Integración]
+│   ├── EliminacionMovimientoTest.java     [MEDIA - Integración]
+│   ├── FiltradoMovimientosTest.java       [MEDIA - Integración]
+│   ├── PresupuestoCategoriaTest.java      [MEDIA - Integración]
+│   ├── ResumenMensualTest.java            [MEDIA - Integración]
+│   └── ExportacionCsvTest.java            [MEDIA - Unitario]
+└── web/                        # Tests de integración HTTP con MockMvc
+    ├── RedireccionSinSesionTest.java  [ALTA - Integración]
+    ├── DashboardCargaTest.java        [BAJA - Integración]
+    ├── PresupuestoVistaTest.java      [BAJA - Integración]
+    ├── TransaccionesVistaTest.java    [BAJA - Integración]
+    └── Pagina404Test.java             [BAJA - Integración]
+```
+
+| Prioridad | Tests | Descripción |
+|-----------|-------|-------------|
+| ALTA      | 79    | Funcionalidades críticas: importes, validaciones, contraseñas, sesión |
+| MEDIA     | 34    | Operaciones CRUD: categorías, movimientos, filtros, resumen |
+| BAJA      | 16    | Estabilidad de vistas HTTP y manejo de errores |
+| **Total** | **129** | — |
+
 ## Base de datos
 
 La base de datos H2 se guarda en el directorio personal del usuario que ejecuta la aplicación:

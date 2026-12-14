@@ -11,7 +11,7 @@ org.springframework.boot:spring-boot-starter-web          # Spring MVC + Tomcat 
 org.springframework.boot:spring-boot-starter-thymeleaf    # Plantillas HTML con Thymeleaf
 org.springframework.boot:spring-boot-starter-data-jpa     # JPA / Hibernate ORM
 org.springframework.boot:spring-boot-devtools             # Reinicio automático en desarrollo
-org.springframework.boot:spring-boot-starter-test         # JUnit 5, Mockito (pruebas)
+org.springframework.boot:spring-boot-starter-test         # JUnit 5, MockMvc, Mockito (pruebas unitarias e integración)
 org.springframework.security:spring-security-crypto       # BCryptPasswordEncoder para contraseñas
 com.h2database:h2                                         # Base de datos embebida en fichero (.mv.db)
 
@@ -21,6 +21,17 @@ com.h2database:h2                                         # Base de datos embebi
 # Opciones:   WRITE_DELAY=0 (escritura inmediata), FILE_LOCK=NO (sin bloqueo de archivo)
 # DDL:        spring.jpa.hibernate.ddl-auto=update (actualiza esquema sin borrar datos)
 # Dialecto:   org.hibernate.dialect.H2Dialect
+
+# Configuración de base de datos para tests (src/test/resources/application.properties)
+# Motor:      H2 en memoria (aislada, no persiste entre ejecuciones)
+# URL:        jdbc:h2:mem:misgastos_test;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+# DDL:        spring.jpa.hibernate.ddl-auto=create-drop (se crea y destruye con cada test)
+
+# Librerías incluidas en spring-boot-starter-test
+# JUnit 5 (junit-jupiter)       # Framework de tests y anotaciones (@Test, @BeforeEach, @ExtendWith)
+# MockMvc                        # Simulación de peticiones HTTP sin levantar el servidor
+# AssertJ                        # Aserciones fluidas
+# Mockito 5                      # Mocks (disponible, no usado directamente en estos tests)
 
 # Librerías frontend (CDN en desarrollo, incluidas en /vendor para producción offline)
 Tailwind CSS 3 (CDN)                                      # Estilos utilitarios
